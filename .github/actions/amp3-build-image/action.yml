@@ -47,7 +47,9 @@ runs:
       shell: bash
       run: echo "week=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
 
-    - if: ${{ contains(format(',{0},', inputs.platforms), ',linux/amd64,') }}
+    - id: smoke-build
+      if: ${{ contains(format(',{0},', inputs.platforms), ',linux/amd64,') }}
+      continue-on-error: true
       uses: docker/build-push-action@v7
       with:
         context: ${{ inputs.context }}
@@ -61,6 +63,21 @@ runs:
           ${{ inputs.build-args }}
           REFRESH=${{ steps.refresh.outputs.week }}
         cache-from: type=gha,scope=${{ inputs.cache-scope }}
+
+    # The repo's Actions cache is near its 10 GB cap, so a blob can be evicted mid-build; retry without it.
+    - if: ${{ steps.smoke-build.outcome == 'failure' }}
+      uses: docker/build-push-action@v7
+      with:
+        context: ${{ inputs.context }}
+        file: ${{ inputs.context }}/${{ inputs.dockerfile }}
+        platforms: linux/amd64
+        load: true
+        pull: true
+        provenance: false
+        tags: amp3base-smoke:local
+        build-args: |
+          ${{ inputs.build-args }}
+          REFRESH=${{ steps.refresh.outputs.week }}
 
     - name: smoke test
       if: ${{ contains(format(',{0},', inputs.platforms), ',linux/amd64,') }}
@@ -81,7 +98,9 @@ runs:
       run: |
         echo "::warning::Not smoked: the image is not published for linux/amd64 (${PLATFORMS})."
 
-    - uses: docker/build-push-action@v7
+    - id: push
+      continue-on-error: true
+      uses: docker/build-push-action@v7
       with:
         context: ${{ inputs.context }}
         file: ${{ inputs.context }}/${{ inputs.dockerfile }}
@@ -94,4 +113,19 @@ runs:
           ${{ inputs.build-args }}
           REFRESH=${{ steps.refresh.outputs.week }}
         cache-from: type=gha,scope=${{ inputs.cache-scope }}
+        cache-to: type=gha,mode=max,scope=${{ inputs.cache-scope }}
+
+    - if: ${{ steps.push.outcome == 'failure' }}
+      uses: docker/build-push-action@v7
+      with:
+        context: ${{ inputs.context }}
+        file: ${{ inputs.context }}/${{ inputs.dockerfile }}
+        platforms: ${{ inputs.platforms }}
+        push: true
+        pull: true
+        provenance: false
+        tags: ${{ inputs.tags }}
+        build-args: |
+          ${{ inputs.build-args }}
+          REFRESH=${{ steps.refresh.outputs.week }}
         cache-to: type=gha,mode=max,scope=${{ inputs.cache-scope }}

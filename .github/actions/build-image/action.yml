@@ -44,7 +44,9 @@ runs:
       shell: bash
       run: echo "week=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
 
-    - uses: docker/build-push-action@v7
+    - id: smoke-build
+      continue-on-error: true
+      uses: docker/build-push-action@v7
       with:
         context: .
         file: ${{ inputs.file }}
@@ -57,6 +59,21 @@ runs:
           ${{ inputs.build-args }}
           REFRESH=${{ steps.refresh.outputs.week }}
         cache-from: ${{ inputs.cache-from }}
+
+    # The repo's Actions cache is near its 10 GB cap, so a blob can be evicted mid-build; retry without it.
+    - if: ${{ steps.smoke-build.outcome == 'failure' }}
+      uses: docker/build-push-action@v7
+      with:
+        context: .
+        file: ${{ inputs.file }}
+        platforms: linux/amd64
+        load: true
+        pull: true
+        provenance: false
+        tags: ampbase-smoke:local
+        build-args: |
+          ${{ inputs.build-args }}
+          REFRESH=${{ steps.refresh.outputs.week }}
 
     - name: smoke test
       shell: bash
@@ -71,7 +88,9 @@ runs:
           eval "${SMOKE}"
         '
 
-    - uses: docker/build-push-action@v7
+    - id: push
+      continue-on-error: true
+      uses: docker/build-push-action@v7
       with:
         context: .
         file: ${{ inputs.file }}
@@ -83,6 +102,22 @@ runs:
           ${{ inputs.build-args }}
           REFRESH=${{ steps.refresh.outputs.week }}
         cache-from: ${{ inputs.cache-from }}
+        cache-to: ${{ inputs.cache-to }}
+        provenance: mode=max
+        sbom: true
+
+    - if: ${{ steps.push.outcome == 'failure' }}
+      uses: docker/build-push-action@v7
+      with:
+        context: .
+        file: ${{ inputs.file }}
+        platforms: ${{ inputs.platforms }}
+        push: true
+        pull: true
+        tags: ${{ inputs.tags }}
+        build-args: |
+          ${{ inputs.build-args }}
+          REFRESH=${{ steps.refresh.outputs.week }}
         cache-to: ${{ inputs.cache-to }}
         provenance: mode=max
         sbom: true
