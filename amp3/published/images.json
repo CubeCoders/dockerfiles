@@ -168,13 +168,6 @@
       "platforms": ["linux/amd64", "linux/arm64"]
     },
     {
-      "tag": "uptime-kuma-2",
-      "description": "Dependencies for Uptime Kuma 2, including its embedded MariaDB.",
-      "dockerfile": "apps/uptime-kuma-2/Dockerfile",
-      "from": "debian",
-      "platforms": ["linux/amd64", "linux/arm64"]
-    },
-    {
       "tag": "sinusbot",
       "description": "Dependencies for SinusBot and its TeamSpeak client. x86_64 only; SinusBot publishes no aarch64 build.",
       "dockerfile": "apps/sinusbot/Dockerfile",
@@ -196,7 +189,8 @@
     "java8": "java-lts",
     "wine8": "wine-10-stable",
     "wine-9-stable": "wine-10-stable",
-    "python-3.10": "python-3"
+    "python-3.10": "python-3",
+    "uptime-kuma-2": "debian"
   },
   "refused": ["node", "ads"]
 }
