@@ -34,9 +34,6 @@ jobs:
             postgresql_changed:
               - 'apps/postgresql/**'
               - 'scripts/apps/postgresql/**'
-            uptime_kuma_2_changed:
-              - 'apps/uptime-kuma-2/**'
-              - 'scripts/apps/uptime-kuma-2/**'
             sinusbot_changed:
               - 'apps/sinusbot/**'
             redis_changed:
@@ -52,7 +49,7 @@ jobs:
           set -euo pipefail
           # Default matrix when not a push: build all apps
           if [ "${{ github.event_name }}" != "push" ]; then
-            echo 'apps_json=["postgresql","uptime-kuma-2","sinusbot","redis"]' >> "$GITHUB_OUTPUT"
+            echo 'apps_json=["postgresql","sinusbot","redis"]' >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -64,7 +61,6 @@ jobs:
 
           apps=()
           if [ "${{ steps.filter.outputs.postgresql_changed || 'false' }}" = "true" ]; then apps+=('"postgresql"'); fi
-          if [ "${{ steps.filter.outputs.uptime_kuma_2_changed || 'false' }}" = "true" ]; then apps+=('"uptime-kuma-2"'); fi
           if [ "${{ steps.filter.outputs.sinusbot_changed || 'false' }}" = "true" ]; then apps+=('"sinusbot"'); fi
           if [ "${{ steps.filter.outputs.redis_changed || 'false' }}" = "true" ]; then apps+=('"redis"'); fi
 
@@ -100,7 +96,6 @@ jobs:
             case "${{ matrix.app }}" in
               postgresql) gcc --version && bison --version ;;
               redis) /opt/rust-bin/rustc --version && cmake --version && test -f /ampstart.d/redis.sh ;;
-              uptime-kuma-2) apprise --version && cloudflared --version && mariadb --version && test -f /ampstart.d/uptime-kuma-2.sh ;;
               sinusbot) command -v x11vnc ;;
             esac
           dockerhub-username: ${{ vars.DOCKERHUB_USERNAME }}
