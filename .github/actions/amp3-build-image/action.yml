@@ -42,6 +42,11 @@ runs:
         username: ${{ inputs.dockerhub-username }}
         password: ${{ inputs.dockerhub-token }}
 
+    # Busts the base images' upgrade layer once a week; builds within the week share the cache.
+    - id: refresh
+      shell: bash
+      run: echo "week=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
+
     - if: ${{ contains(format(',{0},', inputs.platforms), ',linux/amd64,') }}
       uses: docker/build-push-action@v7
       with:
@@ -52,7 +57,9 @@ runs:
         pull: true
         provenance: false
         tags: amp3base-smoke:local
-        build-args: ${{ inputs.build-args }}
+        build-args: |
+          ${{ inputs.build-args }}
+          REFRESH=${{ steps.refresh.outputs.week }}
         cache-from: type=gha,scope=${{ inputs.cache-scope }}
 
     - name: smoke test
@@ -83,6 +90,8 @@ runs:
         pull: true
         provenance: false
         tags: ${{ inputs.tags }}
-        build-args: ${{ inputs.build-args }}
+        build-args: |
+          ${{ inputs.build-args }}
+          REFRESH=${{ steps.refresh.outputs.week }}
         cache-from: type=gha,scope=${{ inputs.cache-scope }}
         cache-to: type=gha,mode=max,scope=${{ inputs.cache-scope }}

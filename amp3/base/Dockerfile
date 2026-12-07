@@ -12,6 +12,9 @@ ENV         DEBIAN_FRONTEND="noninteractive"
 
 ARG         TARGETARCH
 
+# CI passes the ISO week, so this layer rebuilds weekly and picks up distro security updates
+ARG         REFRESH
+
 # Per-distro package names, set per tag by images.json.
 ARG         T64="t64"
 ARG         LIBICU="libicu76"
@@ -22,6 +25,7 @@ RUN         set -eux; \
             if id ubuntu >/dev/null 2>&1; then userdel -r ubuntu; fi; \
             mkdir -p /usr/share/man/man1; \
             apt-get update; \
+            apt-get upgrade -o APT::Keep-Downloaded-Packages="false" -y; \
             apt-get install -o APT::Keep-Downloaded-Packages="false" -y --no-install-recommends \
                 ca-certificates netbase curl wget tar unzip xz-utils bzip2 \
                 coreutils procps iproute2 iputils-ping socat jq git git-lfs gnupg tmux dbus \
