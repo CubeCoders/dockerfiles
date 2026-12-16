@@ -28,7 +28,9 @@ checks() {
       echo "cabextract --version" ;;
     wine/Dockerfile)
       echo "wine --version | grep -E \"^wine-\${SMOKE_WINE_TARGET:-[0-9]+}\\.\"" \
-           "&& if dpkg --compare-versions \"\${SMOKE_WINE_BUILD}\" ge 10.15; then grep -qa /dev/ntsync /opt/wine-*/bin/wineserver; fi" ;;
+           "&& grep -qa /dev/ntsync /opt/wine-*/bin/wineserver" \
+           "&& test ! -e /opt/wine-*/lib/wine/i386-unix && test -d /opt/wine-*/lib/wine/i386-windows && test -e /usr/bin/wine64" \
+           "&& { WINEPREFIX=/tmp/s1 WINEARCH=win32 wineboot --init 2>&1 || true; } | grep -q 'not supported in wow64 mode'" ;;
     apps/postgresql/Dockerfile)
       echo "gcc --version && bison --version" ;;
     apps/redis/Dockerfile)

@@ -151,14 +151,6 @@
       "platforms": ["linux/amd64", "linux/arm64"],
       "args": { "WINE_BRANCH": "stable", "WINE_TARGET": "11" }
     },
-    {
-      "tag": "wine-10-stable",
-      "description": "WineHQ stable branch, held at Wine 10.",
-      "dockerfile": "wine/Dockerfile",
-      "from": "wine-common",
-      "platforms": ["linux/amd64", "linux/arm64"],
-      "args": { "WINE_BRANCH": "stable", "WINE_TARGET": "10" }
-    },
 
     {
       "tag": "postgresql",
@@ -187,8 +179,9 @@
     "deb11": "debian-12",
     "xvfb": "debian",
     "java8": "java-lts",
-    "wine8": "wine-10-stable",
-    "wine-9-stable": "wine-10-stable",
+    "wine8": "wine-stable",
+    "wine-9-stable": "wine-stable",
+    "wine-10-stable": "wine-stable",
     "python-3.10": "python-3",
     "uptime-kuma-2": "debian"
   },
