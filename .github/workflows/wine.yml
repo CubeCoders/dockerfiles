@@ -85,28 +85,35 @@ jobs:
             branch: 'stable'
             target: '11'
             ntsync: true
-          - version: '10-stable'
-            branch: 'stable'
-            target: '10'
 
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
 
-      # Two parallel Wine source builds (amd64 + i386) need more room than a stock runner leaves
-      - name: free runner disk
-        if: ${{ matrix.ntsync }}
-        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
-
+      # A pinned N-stable that matches the latest stable is the same build: the stable job tags it instead.
       - name: resolve Wine version
         id: wine
         env:
           WINE_BRANCH: ${{ matrix.branch }}
           WINE_TARGET: ${{ matrix.target }}
-        run: echo "build=$(sh scripts/wine/get-wine-debs.sh version)" >> "$GITHUB_OUTPUT"
+        run: |
+          build="$(sh scripts/wine/get-wine-debs.sh version)"
+          latest="$(WINE_BRANCH=stable WINE_TARGET='' sh scripts/wine/get-wine-debs.sh version)"
+          echo "build=${build}" >> "$GITHUB_OUTPUT"
+          echo "major=${build%%.*}" >> "$GITHUB_OUTPUT"
+          skip=false
+          if [ -n "${WINE_TARGET}" ] && [ "${WINE_BRANCH}" = stable ] && [ "${build}" = "${latest}" ]; then skip=true; fi
+          echo "skip=${skip}" >> "$GITHUB_OUTPUT"
+          echo "Wine ${build} (latest stable ${latest}), skip=${skip}"
+
+      # The Wine source build needs more room than a stock runner leaves
+      - name: free runner disk
+        if: ${{ matrix.ntsync && steps.wine.outputs.skip != 'true' }}
+        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
 
       - uses: ./.github/actions/build-image
+        if: ${{ steps.wine.outputs.skip != 'true' }}
         with:
           file: ./wine/Dockerfile
           build-args: |
@@ -116,13 +123,19 @@ jobs:
           tags: |
             cubecoders/ampbase:wine-${{ matrix.version }}
             ${{ matrix.alias && format('cubecoders/ampbase:{0}', matrix.alias) || '' }}
+            ${{ matrix.version == 'stable' && format('cubecoders/ampbase:wine-{0}-stable', steps.wine.outputs.major) || '' }}
+            ${{ matrix.version == 'stable' && 'cubecoders/ampbase:wine-10-stable' || '' }}
           cache-from: |
             type=gha,scope=${{ github.workflow }}-common
             type=gha,scope=${{ github.workflow }}-${{ matrix.version }}
           cache-to: type=gha,mode=max,scope=${{ github.workflow }}-${{ matrix.version }}
           smoke: |
             wine --version | grep -E '^wine-${{ matrix.target || '[0-9]+' }}\.'
-            ${{ matrix.ntsync && 'grep -qa /dev/ntsync /opt/wine-*/bin/wineserver' || 'true' }}
+            grep -qa /dev/ntsync /opt/wine-*/bin/wineserver
+            test ! -e /opt/wine-*/lib/wine/i386-unix
+            test -d /opt/wine-*/lib/wine/i386-windows
+            test -e /usr/bin/wine64
+            { WINEPREFIX=/tmp/s1 WINEARCH=win32 wineboot --init 2>&1 || true; } | grep -q 'not supported in wow64 mode'
           dockerhub-username: ${{ vars.DOCKERHUB_USERNAME }}
           dockerhub-token: ${{ secrets.DOCKERHUB_TOKEN }}
 
