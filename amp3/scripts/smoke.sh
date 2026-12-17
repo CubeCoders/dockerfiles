@@ -33,8 +33,6 @@ checks() {
       echo "gcc --version && bison --version" ;;
     apps/redis/Dockerfile)
       echo "/opt/rust-bin/rustc --version && /opt/rust-bin/cargo --version && cmake --version" ;;
-    apps/sinusbot/Dockerfile)
-      echo "command -v x11vnc" ;;
     *)
       echo "true" ;;
   esac
