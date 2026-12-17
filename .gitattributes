@@ -1,3 +1,5 @@
 # Shell scripts are COPY'd into Linux images; CRLF breaks them
 *.sh text eol=lf
 Dockerfile text eol=lf
+Dockerfile* text eol=lf
+images.json text eol=lf
