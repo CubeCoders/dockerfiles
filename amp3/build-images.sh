@@ -8,7 +8,7 @@
 #   --runtime    docker (default) or podman; local builds are host-arch only
 #   --repo       repository to tag into (default: the manifest's)
 #   --platforms  comma-separated subset of each image's platforms
-#   --file       manifest to read (default: images.json beside this script)
+#   --file       manifest to read; its scripts/smoke.sh runs the smoke checks (default: images.json beside this script)
 #   --dry-run    validate the manifest and print the build commands
 #   --no-smoke   skip the smoke test that runs inside each image once it is built
 #
@@ -131,7 +131,7 @@ smoke() {
     echo "  ${runtime} run --rm -e AMP_AGENT_BIN=/usr/bin/env -e TZ=Etc/UTC ${image}"
     return
   fi
-  SMOKE_RUNTIME="$runtime" bash "${HERE}/scripts/smoke.sh" "$image" "$dockerfile" "$wine_build" "$wine_target" \
+  SMOKE_RUNTIME="$runtime" bash scripts/smoke.sh "$image" "$dockerfile" "$wine_build" "$wine_target" \
     || die "smoke test failed for ${image}"
 }
 
