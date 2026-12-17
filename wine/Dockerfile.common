@@ -3,7 +3,7 @@
 
 ARG         AMPBASE="cubecoders/ampbase:debian"
 ARG         DEPSFINDER_PLATFORM=linux/amd64
-FROM       --platform=${DEPSFINDER_PLATFORM} debian:trixie-slim AS depsfinder
+FROM        --platform=${DEPSFINDER_PLATFORM} debian:trixie-slim AS depsfinder
 
 ENV         DEBIAN_FRONTEND="noninteractive"
 

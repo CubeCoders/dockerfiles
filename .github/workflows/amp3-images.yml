@@ -44,7 +44,7 @@ jobs:
           read -r -a only <<<"${TAGS//,/ }"
           bash amp3/build-images.sh --dry-run "${only[@]}"
           plan="$(bash .github/scripts/plan-images.sh amp3/images.json "${only[@]}")"
-          depth="$(jq '[.[].level] | max' <<<"$plan")"
+          depth="$(jq '[.[].level] | max // 0' <<<"$plan")"
           if ((depth > 3)); then
             echo "::error::images.json nests ${depth} levels of \"from\" below a base; this workflow builds levels 0 to 3. Add a level job."
             exit 1
