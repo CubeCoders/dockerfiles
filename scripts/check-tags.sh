@@ -32,7 +32,7 @@ postgresql
 redis
 EOF
 )
-ACTUAL=$(jq -r '.images[] | .tag, (.aliases // [])[]' "$MANIFEST" | LC_ALL=C sort)
+ACTUAL=$(jq -r '.images[] | .tag, (.aliases // [])[]' "$MANIFEST" | LC_ALL=C sort) || { echo "check-tags: cannot read $MANIFEST" >&2; exit 1; }
 
 DIFF=$({
   comm -23 <(echo "$EXPECTED") <(echo "$ACTUAL") | sed 's/^/missing: /'
