@@ -168,13 +168,6 @@
       "platforms": ["linux/amd64", "linux/arm64"]
     },
     {
-      "tag": "sinusbot",
-      "description": "Dependencies for SinusBot and its TeamSpeak client. x86_64 only; SinusBot publishes no aarch64 build.",
-      "dockerfile": "apps/sinusbot/Dockerfile",
-      "from": "debian",
-      "platforms": ["linux/amd64"]
-    },
-    {
       "tag": "redis",
       "description": "Toolchain for building Redis and its modules from source, on the Ubuntu base.",
       "dockerfile": "apps/redis/Dockerfile",
@@ -190,7 +183,8 @@
     "wine8": "wine-10-stable",
     "wine-9-stable": "wine-10-stable",
     "python-3.10": "python-3",
-    "uptime-kuma-2": "debian"
+    "uptime-kuma-2": "debian",
+    "sinusbot": "debian"
   },
   "refused": ["node", "ads"]
 }
