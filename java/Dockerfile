@@ -1,7 +1,8 @@
-# Java image for AMP containers including all Temurin LTS versions
-# cubecoders/ampbase:java-lts
+# Java image for AMP containers including Temurin JDKs
+# cubecoders/ampbase:java-lts, cubecoders/ampbase:java-25
 
-FROM        cubecoders/ampbase:debian
+ARG         AMPBASE="cubecoders/ampbase:debian"
+FROM        ${AMPBASE}
 
 LABEL       org.opencontainers.image.source="https://github.com/CubeCoders/dockerfiles"
 LABEL       org.opencontainers.image.licenses=MIT
@@ -9,8 +10,10 @@ LABEL       org.opencontainers.image.licenses=MIT
 ENV         DEBIAN_FRONTEND="noninteractive"
 
 ARG         TARGETARCH
+ARG         JAVA_VERSIONS="8 11 17 21 25"
+ARG         JAVA_DEFAULT="21"
 
-# Install required packages and Temurin Java LTS versions
+# Install required packages and Temurin JDKs
 RUN         set -eux; \
             apt-get update; \
             # Add dependencies as per official Adoptium images
@@ -24,10 +27,11 @@ RUN         set -eux; \
             rm -rf /tmp/apt.key /root/.gnupg; \
             printf 'Types: deb\nURIs: https://packages.adoptium.net/artifactory/deb\nSuites: %s\nComponents: main\nSigned-By: /etc/apt/keyrings/adoptium.gpg\n' "$(. /etc/os-release; echo "${VERSION_CODENAME}")" | tee /etc/apt/sources.list.d/adoptium.sources >/dev/null; \
             apt-get update; \
+            JAVA_PACKAGES=""; \
+            for v in ${JAVA_VERSIONS}; do JAVA_PACKAGES="${JAVA_PACKAGES} temurin-${v}-jdk"; done; \
             apt-get install -o APT::Keep-Downloaded-Packages="false" -y --no-install-recommends \
-                temurin-8-jdk temurin-11-jdk temurin-17-jdk temurin-21-jdk temurin-25-jdk; \
-            # Set Java 21 as the default version
-            update-alternatives --set java "/usr/lib/jvm/temurin-21-jdk-${TARGETARCH}/bin/java"; \
-            update-alternatives --set javac "/usr/lib/jvm/temurin-21-jdk-${TARGETARCH}/bin/javac"; \
+                ${JAVA_PACKAGES}; \
+            update-alternatives --set java "/usr/lib/jvm/temurin-${JAVA_DEFAULT}-jdk-${TARGETARCH}/bin/java"; \
+            update-alternatives --set javac "/usr/lib/jvm/temurin-${JAVA_DEFAULT}-jdk-${TARGETARCH}/bin/javac"; \
             apt-get clean; \
             rm -rf /var/lib/apt/lists/*

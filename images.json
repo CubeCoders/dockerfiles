@@ -31,6 +31,23 @@
       "dockerfile": "base/Dockerfile",
       "platforms": ["linux/amd64", "linux/arm64"],
       "args": { "BASE_IMAGE": "ubuntu:noble", "T64": "t64", "LIBICU": "libicu74", "LEGACY_NCURSES": "" }
+    },
+    {
+      "tag": "java-lts",
+      "aliases": ["java"],
+      "description": "Adoptium Temurin 8, 11, 17, 21 and 25, with 21 as the default java.",
+      "dockerfile": "java/Dockerfile",
+      "from": "debian",
+      "platforms": ["linux/amd64", "linux/arm64"],
+      "args": { "JAVA_VERSIONS": "8 11 17 21 25", "JAVA_DEFAULT": "21" }
+    },
+    {
+      "tag": "java-25",
+      "description": "Adoptium Temurin 25 only.",
+      "dockerfile": "java/Dockerfile",
+      "from": "debian",
+      "platforms": ["linux/amd64", "linux/arm64"],
+      "args": { "JAVA_VERSIONS": "25", "JAVA_DEFAULT": "25" }
     }
   ]
 }
