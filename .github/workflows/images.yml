@@ -1,0 +1,122 @@
+name: build images
+on:
+  workflow_dispatch:
+    inputs:
+      tags:
+        description: Canonical tags to build, separated by spaces or commas (empty builds every image)
+        required: false
+        default: ''
+        type: string
+  schedule:
+    - cron: '0 0 * * 1'
+  push:
+    branches:
+      - master
+    paths:
+      - 'images.json'
+      - 'base/**'
+      - 'java/**'
+      - 'python/**'
+      - 'mono/**'
+      - 'wine/**'
+      - 'apps/**'
+      - 'scripts/**'
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    if: ${{ github.repository_owner == 'CubeCoders' && github.ref == 'refs/heads/master' }}
+    runs-on: ubuntu-latest
+    outputs:
+      level0: ${{ steps.plan.outputs.level0 }}
+      level1: ${{ steps.plan.outputs.level1 }}
+      level2: ${{ steps.plan.outputs.level2 }}
+      level3: ${{ steps.plan.outputs.level3 }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Levels follow "from": an image builds one level after the image it builds FROM.
+      - id: plan
+        shell: bash
+        env:
+          TAGS: ${{ inputs.tags }}
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          read -r -a only <<<"${TAGS//,/ }"
+          bash scripts/check-tags.sh images.json
+          bash amp3/build-images.sh --file images.json --dry-run "${only[@]}"
+          # Push: plan only what the pushed commits touched. Anything else (new branch, force push, schedule, dispatch) plans everything.
+          changed=()
+          if [[ "$EVENT" == push && -n "$BEFORE" ]] && git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            git diff --name-only "$BEFORE" "$GITHUB_SHA" > "${RUNNER_TEMP}/changed.txt"
+            changed=(--changed "${RUNNER_TEMP}/changed.txt")
+          fi
+          plan="$(bash .github/scripts/plan-images.sh images.json "${changed[@]}" "${only[@]}")"
+          depth="$(jq '[.[].level] | max' <<<"$plan")"
+          if ((depth > 3)); then
+            echo "::error::images.json nests ${depth} levels of \"from\" below a base; this workflow builds levels 0 to 3. Add a level job."
+            exit 1
+          fi
+          for n in 0 1 2 3; do
+            echo "level${n}=$(jq -c --argjson n "$n" 'map(select(.level == $n) | del(.level))' <<<"$plan")" >> "$GITHUB_OUTPUT"
+            jq -r --argjson n "$n" '"level \($n): " + (map(select(.level == $n) | .tag) | join(" "))' <<<"$plan"
+          done
+
+  level0:
+    name: level 0
+    needs: [plan]
+    if: ${{ needs.plan.outputs.level0 != '[]' }}
+    uses: ./.github/workflows/amp3-images-build.yml
+    with:
+      images: ${{ needs.plan.outputs.level0 }}
+      context: .
+      cache-prefix: ampbase
+    secrets:
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+
+  # No !failure(): a failed base must not stop unrelated levels, as with the old per-family workflows.
+  level1:
+    name: level 1
+    needs: [plan, level0]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.level1 != '[]' }}
+    uses: ./.github/workflows/amp3-images-build.yml
+    with:
+      images: ${{ needs.plan.outputs.level1 }}
+      context: .
+      cache-prefix: ampbase
+    secrets:
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+
+  level2:
+    name: level 2
+    needs: [plan, level1]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.level2 != '[]' }}
+    uses: ./.github/workflows/amp3-images-build.yml
+    with:
+      images: ${{ needs.plan.outputs.level2 }}
+      context: .
+      cache-prefix: ampbase
+    secrets:
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+
+  level3:
+    name: level 3
+    needs: [plan, level2]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.level3 != '[]' }}
+    uses: ./.github/workflows/amp3-images-build.yml
+    with:
+      images: ${{ needs.plan.outputs.level3 }}
+      context: .
+      cache-prefix: ampbase
+    secrets:
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
