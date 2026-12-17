@@ -104,6 +104,47 @@
       "dockerfile": "mono/Dockerfile",
       "from": "debian",
       "platforms": ["linux/amd64", "linux/arm64"]
+    },
+    {
+      "tag": "wine-common",
+      "description": "The dependency layer every Wine image shares. Carries no Wine; not for templates.",
+      "dockerfile": "wine/Dockerfile.common",
+      "from": "debian",
+      "platforms": ["linux/amd64", "linux/arm64"],
+      "internal": true
+    },
+    {
+      "tag": "wine-stable",
+      "aliases": ["wine", "wine-10-stable"],
+      "description": "WineHQ stable branch.",
+      "dockerfile": "wine/Dockerfile",
+      "from": "wine-common",
+      "platforms": ["linux/amd64", "linux/arm64"],
+      "args": { "WINE_BRANCH": "stable", "WINE_TARGET": "" }
+    },
+    {
+      "tag": "wine-devel",
+      "description": "WineHQ development branch.",
+      "dockerfile": "wine/Dockerfile",
+      "from": "wine-common",
+      "platforms": ["linux/amd64", "linux/arm64"],
+      "args": { "WINE_BRANCH": "devel", "WINE_TARGET": "" }
+    },
+    {
+      "tag": "wine-staging",
+      "description": "WineHQ staging branch.",
+      "dockerfile": "wine/Dockerfile",
+      "from": "wine-common",
+      "platforms": ["linux/amd64", "linux/arm64"],
+      "args": { "WINE_BRANCH": "staging", "WINE_TARGET": "" }
+    },
+    {
+      "tag": "wine-11-stable",
+      "description": "WineHQ stable branch, held at Wine 11.",
+      "dockerfile": "wine/Dockerfile",
+      "from": "wine-common",
+      "platforms": ["linux/amd64", "linux/arm64"],
+      "args": { "WINE_BRANCH": "stable", "WINE_TARGET": "11" }
     }
   ]
 }

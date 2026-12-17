@@ -3,6 +3,7 @@
 # WINE_BRANCH: stable | devel | staging; WINE_TARGET: optional major version to pin (e.g. 10)
 # WINE_BUILD: optional exact WineHQ version (CI passes it so cached Wine builds follow upstream releases)
 
+ARG         AMPBASE="cubecoders/ampbase:wine-common"
 ARG         WINE_DIST="trixie"
 
 # WineHQ's source rebuilt as one WoW64 build with NTSYNC (see get-wine-debs.sh)
@@ -12,7 +13,7 @@ COPY        scripts/wine/get-wine-debs.sh /usr/local/bin/get-wine-debs.sh
 RUN         --mount=type=cache,id=wine-ccache,target=/ccache \
             sh /usr/local/bin/get-wine-debs.sh amd64
 
-FROM        cubecoders/ampbase:wine-common
+FROM        ${AMPBASE}
 
 LABEL       org.opencontainers.image.source="https://github.com/CubeCoders/dockerfiles"
 LABEL       org.opencontainers.image.licenses=MIT
