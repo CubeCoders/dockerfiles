@@ -6,6 +6,16 @@ on:
         description: JSON array of plan entries, every one at the same level
         required: true
         type: string
+      context:
+        description: Directory holding images.json, also the build context
+        required: false
+        default: amp3
+        type: string
+      cache-prefix:
+        description: Prefix of the build cache scope
+        required: false
+        default: amp3
+        type: string
     secrets:
       DOCKERHUB_TOKEN:
         required: true
@@ -15,7 +25,7 @@ permissions:
 
 jobs:
   build:
-    name: 'amp3base:${{ matrix.image.tag }}'
+    name: ${{ matrix.image.name }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -34,9 +44,10 @@ jobs:
           WINE_BRANCH: ${{ matrix.image.wine_branch }}
           WINE_TARGET: ${{ matrix.image.wine_target }}
           WINE_DIST: ${{ matrix.image.wine_dist }}
+          CONTEXT: ${{ inputs.context }}
         run: |
           set -euo pipefail
-          build="$(sh amp3/scripts/wine/get-wine-debs.sh version)"
+          build="$(sh "${CONTEXT}/scripts/wine/get-wine-debs.sh" version)"
           echo "Wine ${WINE_BRANCH} ${build}"
           echo "build=${build}" >> "$GITHUB_OUTPUT"
           if dpkg --compare-versions "$build" ge 10.15; then echo "ntsync=true" >> "$GITHUB_OUTPUT"; fi
@@ -49,13 +60,14 @@ jobs:
 
       - uses: ./.github/actions/amp3-build-image
         with:
+          context: ${{ inputs.context }}
           dockerfile: ${{ matrix.image.dockerfile }}
           tags: ${{ matrix.image.refs }}
           platforms: ${{ matrix.image.platforms }}
           build-args: |
             ${{ matrix.image.args }}
             ${{ steps.wine.outputs.build && format('WINE_BUILD={0}', steps.wine.outputs.build) || '' }}
-          cache-scope: amp3-${{ matrix.image.tag }}
+          cache-scope: ${{ inputs.cache-prefix }}-${{ matrix.image.tag }}
           wine-build: ${{ steps.wine.outputs.build }}
           wine-target: ${{ matrix.image.wine_target }}
           dockerhub-username: ${{ vars.DOCKERHUB_USERNAME }}

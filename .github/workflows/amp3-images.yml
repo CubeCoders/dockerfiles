@@ -43,24 +43,7 @@ jobs:
           set -euo pipefail
           read -r -a only <<<"${TAGS//,/ }"
           bash amp3/build-images.sh --dry-run "${only[@]}"
-          plan="$(jq -c --argjson only "$(jq -cn '$ARGS.positional' --args "${only[@]}")" '
-            .repository as $repo
-            | (reduce .images[] as $i ({}; .[$i.tag] = (if ($i.from // null) == null then 0 else .[$i.from] + 1 end))) as $level
-            | [ .images[]
-                | . as $i
-                | select(($only | length) == 0 or any($only[]; . == $i.tag))
-                | { tag: $i.tag,
-                    level: $level[$i.tag],
-                    dockerfile: $i.dockerfile,
-                    platforms: ($i.platforms | join(",")),
-                    refs: ([$i.tag] + ($i.aliases // []) | map("\($repo):\(.)") | join("\n")),
-                    args: ((($i.args // {}) | to_entries | map("\(.key)=\(.value)"))
-                           + (if ($i.from // null) != null then ["AMPBASE=\($repo):\($i.from)"] else [] end)
-                           | join("\n")),
-                    wine: ($i.dockerfile == "wine/Dockerfile"),
-                    wine_branch: ($i.args.WINE_BRANCH // ""),
-                    wine_target: ($i.args.WINE_TARGET // ""),
-                    wine_dist: ($i.args.WINE_DIST // "") } ]' amp3/images.json)"
+          plan="$(bash .github/scripts/plan-images.sh amp3/images.json "${only[@]}")"
           depth="$(jq '[.[].level] | max' <<<"$plan")"
           if ((depth > 3)); then
             echo "::error::images.json nests ${depth} levels of \"from\" below a base; this workflow builds levels 0 to 3. Add a level job."
