@@ -17,7 +17,7 @@
       "description": "Debian 12 base, for titles that still need the pre-t64 library names.",
       "dockerfile": "base/Dockerfile",
       "platforms": ["linux/amd64", "linux/arm64"],
-      "args": { "BASE_IMAGE": "debian:bookworm-slim", "T64": "", "LIBICU": "", "LEGACY_NCURSES": "libncurses5 libtinfo5" }
+      "args": { "BASE_IMAGE": "debian:bookworm-slim", "T64": "", "LIBICU": "libicu72", "LEGACY_NCURSES": "libncurses5 libtinfo5" }
     },
     {
       "tag": "ubuntu",
@@ -31,7 +31,7 @@
       "description": "Ubuntu 24.04 base.",
       "dockerfile": "base/Dockerfile",
       "platforms": ["linux/amd64", "linux/arm64"],
-      "args": { "BASE_IMAGE": "ubuntu:noble", "T64": "t64", "LIBICU": "", "LEGACY_NCURSES": "" }
+      "args": { "BASE_IMAGE": "ubuntu:noble", "T64": "t64", "LIBICU": "libicu74", "LEGACY_NCURSES": "" }
     },
 
     {
