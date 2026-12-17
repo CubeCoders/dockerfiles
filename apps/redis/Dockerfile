@@ -1,7 +1,8 @@
 # Redis dependencies image for AMP containers
 # cubecoders/ampbase:redis
 
-FROM        cubecoders/ampbase:ubuntu
+ARG         AMPBASE="cubecoders/ampbase:ubuntu"
+FROM        ${AMPBASE}
 
 LABEL       org.opencontainers.image.source="https://github.com/CubeCoders/dockerfiles"
 LABEL       org.opencontainers.image.licenses=MIT

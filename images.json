@@ -145,6 +145,20 @@
       "from": "wine-common",
       "platforms": ["linux/amd64", "linux/arm64"],
       "args": { "WINE_BRANCH": "stable", "WINE_TARGET": "11" }
+    },
+    {
+      "tag": "postgresql",
+      "description": "An image based on the debian image, incorporating specific dependencies required to build PostgreSQL from source.",
+      "dockerfile": "apps/postgresql/Dockerfile",
+      "from": "debian",
+      "platforms": ["linux/amd64", "linux/arm64"]
+    },
+    {
+      "tag": "redis",
+      "description": "An image based on the ubuntu image, incorporating specific dependencies required to build Redis from source.",
+      "dockerfile": "apps/redis/Dockerfile",
+      "from": "ubuntu",
+      "platforms": ["linux/amd64", "linux/arm64"]
     }
   ]
 }
