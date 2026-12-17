@@ -1,7 +1,9 @@
 # Mono image for AMP containers
 # cubecoders/ampbase:mono-latest
 
-FROM        cubecoders/ampbase:debian
+ARG         AMPBASE="cubecoders/ampbase:debian"
+
+FROM        ${AMPBASE}
 
 LABEL       org.opencontainers.image.source="https://github.com/CubeCoders/dockerfiles"
 LABEL       org.opencontainers.image.licenses=MIT

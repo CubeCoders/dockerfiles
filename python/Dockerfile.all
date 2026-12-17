@@ -1,6 +1,8 @@
 # Python image for AMP containers including Python 3.11, 3.12, 3.13 (default), 3.14 and 3.15 from upstream
 # cubecoders/ampbase:python-3
 
+ARG         AMPBASE="cubecoders/ampbase:debian"
+
 FROM        python:3.11-slim-trixie AS py311
 
 ENV         DEBIAN_FRONTEND="noninteractive"
@@ -66,7 +68,7 @@ RUN         set -eux; \
             /usr/local/bin/find-deps.sh >/tmp/${PYTHON_VERSION}-run-deps.txt; \
             rm /usr/local/bin/find-deps.sh
    
-FROM        cubecoders/ampbase:debian
+FROM        ${AMPBASE}
 LABEL       org.opencontainers.image.source="https://github.com/CubeCoders/dockerfiles"
 LABEL       org.opencontainers.image.licenses=MIT
 

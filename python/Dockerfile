@@ -3,6 +3,8 @@
 
 ARG         PYTHON_VERSION="3.13"
 
+ARG         AMPBASE="cubecoders/ampbase:debian"
+
 FROM        python:${PYTHON_VERSION}-slim-trixie AS py
 
 ENV         DEBIAN_FRONTEND="noninteractive"
@@ -16,7 +18,7 @@ RUN         set -eux; \
             /usr/local/bin/find-deps.sh >/tmp/${PYTHON_VERSION}-run-deps.txt; \
             rm /usr/local/bin/find-deps.sh
 
-FROM        cubecoders/ampbase:debian
+FROM        ${AMPBASE}
 LABEL       org.opencontainers.image.source="https://github.com/CubeCoders/dockerfiles"
 LABEL       org.opencontainers.image.licenses=MIT
 

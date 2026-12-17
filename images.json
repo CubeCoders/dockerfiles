@@ -48,6 +48,62 @@
       "from": "debian",
       "platforms": ["linux/amd64", "linux/arm64"],
       "args": { "JAVA_VERSIONS": "25", "JAVA_DEFAULT": "25" }
+    },
+    {
+      "tag": "python-3.11",
+      "description": "Official upstream Python 3.11 build.",
+      "dockerfile": "python/Dockerfile",
+      "from": "debian",
+      "platforms": ["linux/amd64", "linux/arm64"],
+      "args": { "PYTHON_VERSION": "3.11" }
+    },
+    {
+      "tag": "python-3.12",
+      "description": "Official upstream Python 3.12 build.",
+      "dockerfile": "python/Dockerfile",
+      "from": "debian",
+      "platforms": ["linux/amd64", "linux/arm64"],
+      "args": { "PYTHON_VERSION": "3.12" }
+    },
+    {
+      "tag": "python-3.13",
+      "description": "Official upstream Python 3.13 build.",
+      "dockerfile": "python/Dockerfile",
+      "from": "debian",
+      "platforms": ["linux/amd64", "linux/arm64"],
+      "args": { "PYTHON_VERSION": "3.13" }
+    },
+    {
+      "tag": "python-3.14",
+      "description": "Official upstream Python 3.14 build.",
+      "dockerfile": "python/Dockerfile",
+      "from": "debian",
+      "platforms": ["linux/amd64", "linux/arm64"],
+      "args": { "PYTHON_VERSION": "3.14" }
+    },
+    {
+      "tag": "python-3.15",
+      "description": "Official upstream Python 3.15 build.",
+      "dockerfile": "python/Dockerfile",
+      "from": "debian",
+      "platforms": ["linux/amd64", "linux/arm64"],
+      "args": { "PYTHON_VERSION": "3.15" }
+    },
+    {
+      "tag": "python-3",
+      "aliases": ["python3"],
+      "description": "Official upstream Python 3.11 to 3.15 builds, with 3.13 as the default python3.",
+      "dockerfile": "python/Dockerfile.all",
+      "from": "debian",
+      "platforms": ["linux/amd64", "linux/arm64"]
+    },
+    {
+      "tag": "mono-latest",
+      "aliases": ["mono"],
+      "description": "Mono from the Debian archive (mono-complete).",
+      "dockerfile": "mono/Dockerfile",
+      "from": "debian",
+      "platforms": ["linux/amd64", "linux/arm64"]
     }
   ]
 }
