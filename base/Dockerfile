@@ -1,7 +1,7 @@
-# Base Debian 12 image for AMP containers
-# cubecoders/ampbase:debian-12
+# Base image for AMP containers; distro and package names are set per tag by images.json
 
-FROM        debian:bookworm-slim
+ARG         BASE_IMAGE="debian:trixie-slim"
+FROM        ${BASE_IMAGE}
 
 LABEL       org.opencontainers.image.source="https://github.com/CubeCoders/dockerfiles"
 LABEL       org.opencontainers.image.licenses=MIT
@@ -13,8 +13,15 @@ ARG         TARGETARCH
 # CI passes the ISO week, so this layer rebuilds weekly and picks up distro security updates
 ARG         REFRESH
 
+# Per-distro package names, set per tag by images.json
+ARG         T64="t64"
+ARG         LIBICU="libicu76"
+ARG         LEGACY_NCURSES=""
+
 # Update base packages and install dependencies
 RUN         set -eux; \
+            # Free uid/gid 1000 for amp on Ubuntu (else the host amp uid resolves to "ubuntu")
+            if id ubuntu >/dev/null 2>&1; then userdel -r ubuntu; fi; \
             mkdir -p /usr/share/man/man1; \
             apt-get update; \
             apt-get upgrade -o APT::Keep-Downloaded-Packages="false" -y; \
@@ -22,7 +29,7 @@ RUN         set -eux; \
                 ca-certificates netbase curl wget tar unzip xz-utils bzip2 \
                 coreutils procps iproute2 iputils-ping socat jq git git-lfs gnupg tmux dbus \
                 tini tzdata locales gosu \
-                libssl3 libcurl4 libsqlite3-0 libzstd1 libsdl2-2.0-0 libsdl1.2debian libfontconfig1 \
+                libssl3${T64} libcurl4${T64} libsqlite3-0 libzstd1 libsdl2-2.0-0 libsdl1.2debian libfontconfig1 ${LIBICU} \
                 # Required for Proton
                 python3 \
                 # Required for Core Keeper
@@ -39,24 +46,32 @@ RUN         set -eux; \
             case "$TARGETARCH" in \
                 amd64) \
                     dpkg --add-architecture i386; \
+                    LEGACY=""; for p in ${LEGACY_NCURSES}; do LEGACY="${LEGACY} ${p}:i386"; done; \
                     apt-get update; \
                     apt-get install -o APT::Keep-Downloaded-Packages="false" -y --no-install-recommends \
                         # Required for steamcmd
                         libgcc-s1:i386 \
                         # Others
-                        libstdc++6:i386 zlib1g:i386 libbz2-1.0:i386 libcurl4:i386 libcurl3-gnutls:i386 \
-                        libncurses6:i386 libncurses5:i386 libtinfo6:i386 libtinfo5:i386 libfreetype6:i386 libfontconfig1:i386 libsdl2-2.0-0:i386 libssl3:i386; \
+                        libstdc++6:i386 zlib1g:i386 libbz2-1.0:i386 libcurl4${T64}:i386 libcurl3${T64}-gnutls:i386 \
+                        libncurses6:i386 libtinfo6:i386 libfreetype6:i386 libfontconfig1:i386 libsdl2-2.0-0:i386 libssl3${T64}:i386 ${LEGACY}; \
                     ;; \
                 \
                 arm64) \
                     dpkg --add-architecture armhf; \
+                    # Ubuntu 26.04+ serves arm64 from archive.ubuntu.com, which has no armhf; armhf stays on ports
+                    if grep -qs '^URIs: http://archive.ubuntu.com' /etc/apt/sources.list.d/ubuntu.sources; then \
+                        sed -i '/^Types:/a Architectures: arm64' /etc/apt/sources.list.d/ubuntu.sources; \
+                        sed -e 's/^Architectures: arm64/Architectures: armhf/' -e 's#^URIs: .*#URIs: http://ports.ubuntu.com/ubuntu-ports/#' \
+                            /etc/apt/sources.list.d/ubuntu.sources > /etc/apt/sources.list.d/ubuntu-ports.sources; \
+                    fi; \
+                    LEGACY=""; for p in ${LEGACY_NCURSES}; do LEGACY="${LEGACY} ${p}:armhf"; done; \
                     apt-get update; \
                     apt-get install -o APT::Keep-Downloaded-Packages="false" -y --no-install-recommends \
                         # Required for steamcmd
                         libgcc-s1:armhf \
                         # Others
-                        libstdc++6:armhf zlib1g:armhf libbz2-1.0:armhf libcurl4:armhf libcurl3-gnutls:armhf \
-                        libncurses6:armhf libncurses5:armhf libtinfo6:armhf libtinfo5:armhf libsdl2-2.0-0:armhf libssl3:armhf; \
+                        libstdc++6:armhf zlib1g:armhf libbz2-1.0:armhf libcurl4${T64}:armhf libcurl3${T64}-gnutls:armhf \
+                        libncurses6:armhf libtinfo6:armhf libsdl2-2.0-0:armhf libssl3${T64}:armhf ${LEGACY}; \
                     \
                     # Add box86/box64
                     install -d -m 0755 /etc/apt/keyrings; \

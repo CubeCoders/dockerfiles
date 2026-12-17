@@ -1,0 +1,36 @@
+{
+  "$schema": "./amp3/images.schema.json",
+  "schemaVersion": 1,
+  "repository": "cubecoders/ampbase",
+  "images": [
+    {
+      "tag": "debian",
+      "aliases": ["latest"],
+      "description": "The primary AMP base image, based on Debian 13, used for most AMP instances that run in Docker/Podman.",
+      "dockerfile": "base/Dockerfile",
+      "platforms": ["linux/amd64", "linux/arm64"],
+      "args": { "BASE_IMAGE": "debian:trixie-slim", "T64": "t64", "LIBICU": "libicu76", "LEGACY_NCURSES": "" }
+    },
+    {
+      "tag": "debian-12",
+      "description": "An alternate AMP base image, based on Debian 12, for applications that need oldstable Debian.",
+      "dockerfile": "base/Dockerfile",
+      "platforms": ["linux/amd64", "linux/arm64"],
+      "args": { "BASE_IMAGE": "debian:bookworm-slim", "T64": "", "LIBICU": "libicu72", "LEGACY_NCURSES": "libncurses5 libtinfo5" }
+    },
+    {
+      "tag": "ubuntu",
+      "description": "An alternate AMP base image, currently based on Ubuntu 26.04.",
+      "dockerfile": "base/Dockerfile",
+      "platforms": ["linux/amd64", "linux/arm64"],
+      "args": { "BASE_IMAGE": "ubuntu:resolute", "T64": "t64", "LIBICU": "libicu78", "LEGACY_NCURSES": "" }
+    },
+    {
+      "tag": "ubuntu-24.04",
+      "description": "An alternate AMP base image, based on Ubuntu 24.04, for applications that need the previous LTS Ubuntu release.",
+      "dockerfile": "base/Dockerfile",
+      "platforms": ["linux/amd64", "linux/arm64"],
+      "args": { "BASE_IMAGE": "ubuntu:noble", "T64": "t64", "LIBICU": "libicu74", "LEGACY_NCURSES": "" }
+    }
+  ]
+}
