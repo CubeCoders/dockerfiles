@@ -166,13 +166,6 @@
       "dockerfile": "apps/postgresql/Dockerfile",
       "from": "debian",
       "platforms": ["linux/amd64", "linux/arm64"]
-    },
-    {
-      "tag": "redis",
-      "description": "Toolchain for building Redis and its modules from source, on the Ubuntu base.",
-      "dockerfile": "apps/redis/Dockerfile",
-      "from": "ubuntu",
-      "platforms": ["linux/amd64", "linux/arm64"]
     }
   ],
   "retired": {
@@ -184,7 +177,8 @@
     "wine-9-stable": "wine-10-stable",
     "python-3.10": "python-3",
     "uptime-kuma-2": "debian",
-    "sinusbot": "debian"
+    "sinusbot": "debian",
+    "redis": "ubuntu"
   },
   "refused": ["node", "ads"]
 }
