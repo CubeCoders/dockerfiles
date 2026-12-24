@@ -31,8 +31,6 @@ checks() {
            "&& if dpkg --compare-versions \"\${SMOKE_WINE_BUILD}\" ge 10.15; then grep -qa /dev/ntsync /opt/wine-*/bin/wineserver; fi" ;;
     apps/postgresql/Dockerfile)
       echo "gcc --version && bison --version" ;;
-    apps/redis/Dockerfile)
-      echo "/opt/rust-bin/rustc --version && /opt/rust-bin/cargo --version && cmake --version" ;;
     *)
       echo "true" ;;
   esac

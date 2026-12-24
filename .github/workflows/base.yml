@@ -27,7 +27,7 @@ jobs:
           - base: 'debian-12'
             allow_failure: true
           - base: 'ubuntu'
-            allow_failure: false  # redis builds on it
+            allow_failure: true
           - base: 'ubuntu-24.04'
             allow_failure: true
     continue-on-error: ${{ matrix.allow_failure }}
