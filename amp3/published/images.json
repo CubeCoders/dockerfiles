@@ -158,14 +158,6 @@
       "from": "wine-common",
       "platforms": ["linux/amd64", "linux/arm64"],
       "args": { "WINE_BRANCH": "stable", "WINE_TARGET": "10" }
-    },
-
-    {
-      "tag": "postgresql",
-      "description": "Toolchain and headers for building PostgreSQL from source.",
-      "dockerfile": "apps/postgresql/Dockerfile",
-      "from": "debian",
-      "platforms": ["linux/amd64", "linux/arm64"]
     }
   ],
   "retired": {
@@ -178,7 +170,8 @@
     "python-3.10": "python-3",
     "uptime-kuma-2": "debian",
     "sinusbot": "debian",
-    "redis": "ubuntu"
+    "redis": "ubuntu",
+    "postgresql": "debian"
   },
   "refused": ["node", "ads"]
 }
