@@ -4,26 +4,19 @@
 ARG         AMPBASE="cubecoders/amp3base:wine-common"
 ARG         WINE_DIST="trixie"
 
-# WineHQ's packages for each build arch; 10.15 and later are rebuilt from source with NTSYNC (get-wine-debs.sh).
+# WineHQ's source rebuilt as one WoW64 build with NTSYNC (get-wine-debs.sh).
 FROM        --platform=linux/amd64 debian:${WINE_DIST} AS debs-amd64
 ARG         WINE_DIST
 ARG         WINE_BRANCH="stable"
 ARG         WINE_TARGET=""
 ARG         WINE_BUILD=""
 COPY        scripts/wine/get-wine-debs.sh /usr/local/bin/get-wine-debs.sh
-RUN         sh /usr/local/bin/get-wine-debs.sh amd64
+RUN         --mount=type=cache,id=wine-ccache,target=/ccache \
+            sh /usr/local/bin/get-wine-debs.sh amd64
 
-# The base is resolved here, before the i386 stage: once buildah has built a stage for another
-# platform it pulls every later FROM, and a local build's base lives only in local storage.
+# The base is its own stage: once buildah has built a stage for another platform it pulls
+# every later FROM, and a local build's base lives only in local storage.
 FROM        ${AMPBASE} AS wine-base
-
-FROM        --platform=linux/386 debian:${WINE_DIST} AS debs-i386
-ARG         WINE_DIST
-ARG         WINE_BRANCH="stable"
-ARG         WINE_TARGET=""
-ARG         WINE_BUILD=""
-COPY        scripts/wine/get-wine-debs.sh /usr/local/bin/get-wine-debs.sh
-RUN         sh /usr/local/bin/get-wine-debs.sh i386
 
 FROM        wine-base
 
@@ -40,14 +33,13 @@ ARG         WINE_TARGET=""
 
 # The packages are bind-mounted from the builder stages, so they never land in a layer.
 RUN         --mount=type=bind,from=debs-amd64,source=/out,target=/tmp/wine-debs/amd64 \
-            --mount=type=bind,from=debs-i386,source=/out,target=/tmp/wine-debs/i386 \
             set -eux; \
             ls /tmp/wine-debs/*; \
             case "${TARGETARCH}" in \
             \
                 amd64) \
                     apt-get update; \
-                    apt-get install -o APT::Keep-Downloaded-Packages="false" -y --install-recommends /tmp/wine-debs/*/*.deb; \
+                    apt-get install -o APT::Keep-Downloaded-Packages="false" -y --no-install-recommends /tmp/wine-debs/*/*.deb; \
                     ;; \
                 \
                 arm64) \
@@ -65,6 +57,9 @@ RUN         --mount=type=bind,from=debs-amd64,source=/out,target=/tmp/wine-debs/
                     done; \
                     ;; \
             esac; \
+            \
+            # Wine 10.15+ has a single wine binary; callers that exec wine64 (e.g. Northstar's nswrap) still need the name
+            [ -e /usr/bin/wine64 ] || ln -s wine /usr/bin/wine64; \
             \
             rm -rf /tmp/wine-files; \
             apt-get clean; \

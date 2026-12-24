@@ -26,6 +26,7 @@ jobs:
       - uses: actions/checkout@v7
 
       # Resolved here rather than inside the build, so a cached build follows WineHQ's releases.
+      # A pinned N-stable that matches the latest stable is the same build: the stable job tags it instead.
       - name: resolve Wine version
         id: wine
         if: ${{ matrix.image.wine }}
@@ -34,23 +35,32 @@ jobs:
           WINE_BRANCH: ${{ matrix.image.wine_branch }}
           WINE_TARGET: ${{ matrix.image.wine_target }}
           WINE_DIST: ${{ matrix.image.wine_dist }}
+          REFS: ${{ matrix.image.refs }}
         run: |
           set -euo pipefail
           build="$(sh amp3/scripts/wine/get-wine-debs.sh version)"
-          echo "Wine ${WINE_BRANCH} ${build}"
+          latest="$(WINE_BRANCH=stable WINE_TARGET='' sh amp3/scripts/wine/get-wine-debs.sh version)"
+          echo "Wine ${WINE_BRANCH} ${build} (latest stable ${latest})"
           echo "build=${build}" >> "$GITHUB_OUTPUT"
           if dpkg --compare-versions "$build" ge 10.15; then echo "ntsync=true" >> "$GITHUB_OUTPUT"; fi
+          if [ "${WINE_BRANCH}" = stable ]; then
+            if [ -n "${WINE_TARGET}" ] && [ "${build}" = "${latest}" ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; fi
+            if [ -z "${WINE_TARGET}" ]; then echo "extra-tag=${REFS%%:*}:wine-${build%%.*}-stable" >> "$GITHUB_OUTPUT"; fi
+          fi
 
-      # Two parallel Wine source builds (amd64 and i386) need more room than a stock runner leaves.
+      # The Wine source build needs more room than a stock runner leaves.
       - name: free runner disk
-        if: ${{ steps.wine.outputs.ntsync == 'true' }}
+        if: ${{ steps.wine.outputs.ntsync == 'true' && steps.wine.outputs.skip != 'true' }}
         shell: bash
         run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
 
       - uses: ./.github/actions/amp3-build-image
+        if: ${{ steps.wine.outputs.skip != 'true' }}
         with:
           dockerfile: ${{ matrix.image.dockerfile }}
-          tags: ${{ matrix.image.refs }}
+          tags: |
+            ${{ matrix.image.refs }}
+            ${{ steps.wine.outputs.extra-tag }}
           platforms: ${{ matrix.image.platforms }}
           build-args: |
             ${{ matrix.image.args }}
