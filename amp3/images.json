@@ -150,28 +150,6 @@
       "from": "wine-common",
       "platforms": ["linux/amd64", "linux/arm64"],
       "args": { "WINE_BRANCH": "stable", "WINE_TARGET": "11" }
-    },
-
-    {
-      "tag": "postgresql",
-      "description": "Toolchain and headers for building PostgreSQL from source.",
-      "dockerfile": "apps/postgresql/Dockerfile",
-      "from": "debian",
-      "platforms": ["linux/amd64", "linux/arm64"]
-    },
-    {
-      "tag": "sinusbot",
-      "description": "Dependencies for SinusBot and its TeamSpeak client. x86_64 only; SinusBot publishes no aarch64 build.",
-      "dockerfile": "apps/sinusbot/Dockerfile",
-      "from": "debian",
-      "platforms": ["linux/amd64"]
-    },
-    {
-      "tag": "redis",
-      "description": "Toolchain for building Redis and its modules from source, on the Ubuntu base.",
-      "dockerfile": "apps/redis/Dockerfile",
-      "from": "ubuntu",
-      "platforms": ["linux/amd64", "linux/arm64"]
     }
   ],
   "retired": {
@@ -183,7 +161,10 @@
     "wine-9-stable": "wine-stable",
     "wine-10-stable": "wine-stable",
     "python-3.10": "python-3",
-    "uptime-kuma-2": "debian"
+    "uptime-kuma-2": "debian",
+    "sinusbot": "debian",
+    "redis": "ubuntu",
+    "postgresql": "debian"
   },
   "refused": ["node", "ads"]
 }

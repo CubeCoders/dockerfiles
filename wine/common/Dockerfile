@@ -7,14 +7,13 @@ FROM        --platform=${DEPSFINDER_PLATFORM} debian:trixie-slim AS depsfinder
 ENV         DEBIAN_FRONTEND="noninteractive"
 
 ARG         WINE_DIST="trixie"
-ARG         WINE_BRANCHES="stable devel staging 11-stable 10-stable"
+ARG         WINE_BRANCHES="stable devel staging 11-stable"
 
 COPY        scripts/wine/find-deps.sh /usr/local/bin/find-deps.sh
 COPY        scripts/wine/create-common-deps-list.sh /usr/local/bin/create-common-deps-list.sh
 RUN         chmod +x /usr/local/bin/find-deps.sh /usr/local/bin/create-common-deps-list.sh
 
 RUN         set -eux; \
-            dpkg --add-architecture i386; \
             apt-get update; \
             apt-get install -o APT::Keep-Downloaded-Packages="false" -y --no-install-recommends \
                 ca-certificates curl wget gnupg xz-utils; \
@@ -75,7 +74,7 @@ COPY        --from=depsmapper /tmp/wine-files /tmp/wine-files
 RUN         set -eux; \
             apt-get update; \
             apt-get install -o APT::Keep-Downloaded-Packages="false" -y --no-install-recommends \
-                cabextract winbind python3; \
+                cabextract python3; \
             xargs -a "/tmp/wine-files/wine-common-deps-${TARGETARCH}.txt" \
                 apt-get install -o APT::Keep-Downloaded-Packages="false" -y --no-install-recommends; \
             apt-get clean; \
