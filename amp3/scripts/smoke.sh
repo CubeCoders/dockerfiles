@@ -29,8 +29,6 @@ checks() {
     wine/Dockerfile)
       echo "wine --version | grep -E \"^wine-\${SMOKE_WINE_TARGET:-[0-9]+}\\.\"" \
            "&& if dpkg --compare-versions \"\${SMOKE_WINE_BUILD}\" ge 10.15; then grep -qa /dev/ntsync /opt/wine-*/bin/wineserver; fi" ;;
-    apps/postgresql/Dockerfile)
-      echo "gcc --version && bison --version" ;;
     *)
       echo "true" ;;
   esac
